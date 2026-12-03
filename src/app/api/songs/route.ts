@@ -21,14 +21,30 @@ export async function GET() {
   if (!event)
     return NextResponse.json({ error: "Sin evento activo" }, { status: 404 });
 
-  const { data: songs } = await db
+  let { data: songs, error } = await db
     .from("song_queue")
     .select(
-      "id, event_id, user_id, artist, song_name, spotify_track_id, album_art, status, requested_at, started_at, finished_at, profiles!user_id(name, avatar_url)",
+      "id, event_id, user_id, artist, song_name, spotify_track_id, album_art, youtube_video_id, youtube_title, status, requested_at, started_at, finished_at, profiles!user_id(name, avatar_url)",
     )
     .eq("event_id", event.id)
     .in("status", ["waiting", "singing", "done"])
     .order("requested_at", { ascending: true });
+
+  if (error?.code === "42703" || error?.code === "PGRST204") {
+    const fallback = await db
+      .from("song_queue")
+      .select(
+        "id, event_id, user_id, artist, song_name, spotify_track_id, album_art, status, requested_at, started_at, finished_at, profiles!user_id(name, avatar_url)",
+      )
+      .eq("event_id", event.id)
+      .in("status", ["waiting", "singing", "done"])
+      .order("requested_at", { ascending: true });
+    songs = (fallback.data ?? []).map((s) => ({
+      ...s,
+      youtube_video_id: null,
+      youtube_title: null,
+    }));
+  }
 
   return NextResponse.json({ songs: songs ?? [], event_id: event.id });
 }
@@ -43,7 +59,14 @@ export async function POST(req: NextRequest) {
 
   const body = await parseBody(req, songSchema);
   if ("error" in body) return body.error;
-  const { artist, song_name, spotify_track_id, album_art } = body.data;
+  const {
+    artist,
+    song_name,
+    spotify_track_id,
+    album_art,
+    youtube_video_id,
+    youtube_title,
+  } = body.data;
 
   const db = createServiceClient();
   const event = await getActiveEvent(db);
@@ -102,7 +125,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { data: song, error } = await db
+  let { data: song, error } = await db
     .from("song_queue")
     .insert({
       event_id: event.id,
@@ -111,11 +134,34 @@ export async function POST(req: NextRequest) {
       song_name,
       spotify_track_id: spotify_track_id ?? null,
       album_art: album_art ?? null,
+      youtube_video_id: youtube_video_id ?? null,
+      youtube_title: youtube_title ?? null,
     })
     .select(
-      "id, event_id, user_id, artist, song_name, spotify_track_id, album_art, status, requested_at, profiles!user_id(name, avatar_url)",
+      "id, event_id, user_id, artist, song_name, spotify_track_id, album_art, youtube_video_id, youtube_title, status, requested_at, profiles!user_id(name, avatar_url)",
     )
     .single();
+
+  if (error?.code === "42703" || error?.code === "PGRST204") {
+    const fallback = await db
+      .from("song_queue")
+      .insert({
+        event_id: event.id,
+        user_id,
+        artist,
+        song_name,
+        spotify_track_id: spotify_track_id ?? null,
+        album_art: album_art ?? null,
+      })
+      .select(
+        "id, event_id, user_id, artist, song_name, spotify_track_id, album_art, status, requested_at, profiles!user_id(name, avatar_url)",
+      )
+      .single();
+    song = fallback.data
+      ? { ...fallback.data, youtube_video_id: null, youtube_title: null }
+      : null;
+    error = fallback.error;
+  }
 
   if (error)
     return NextResponse.json({ error: "Error al guardar" }, { status: 500 });

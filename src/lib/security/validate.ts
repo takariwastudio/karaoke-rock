@@ -37,12 +37,15 @@ export const httpUrl = z
     }
   }, "Protocolo no permitido");
 export const spotifyId = z.string().regex(/^[A-Za-z0-9]{1,40}$/);
+export const youtubeVideoId = z.string().regex(/^[A-Za-z0-9_-]{11}$/);
 
 export const songSchema = z.object({
   artist: cleanText(200),
   song_name: cleanText(200),
   spotify_track_id: spotifyId.nullish(),
   album_art: albumArtUrl.nullish(),
+  youtube_video_id: youtubeVideoId.nullish(),
+  youtube_title: cleanText(200).nullish(),
 });
 
 export async function parseBody<T extends z.ZodTypeAny>(

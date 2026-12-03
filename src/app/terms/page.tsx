@@ -85,8 +85,9 @@ export default function TermsPage() {
               6. Propiedad intelectual
             </h2>
             <p className="text-r-muted">
-              La búsqueda de canciones utiliza la API de Spotify. Los nombres,
-              portadas y metadatos de canciones son propiedad de sus respectivos
+              La búsqueda de canciones utiliza la API de Spotify y verifica la
+              disponibilidad de pistas de karaoke en YouTube. Los nombres,
+              portadas, miniaturas y metadatos son propiedad de sus respectivos
               titulares. Karaoke Rock no almacena ni distribuye contenido
               musical protegido.
             </p>

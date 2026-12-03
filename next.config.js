@@ -11,7 +11,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://*.googleusercontent.com https://i.scdn.co",
+  "img-src 'self' data: blob: https://*.googleusercontent.com https://i.scdn.co https://i.ytimg.com",
   "media-src 'self' blob:",
   `connect-src 'self' https://${supabaseHost} wss://${supabaseHost}`,
   "frame-ancestors 'none'",
@@ -44,6 +44,7 @@ module.exports = {
     remotePatterns: [
       { protocol: "https", hostname: "**.googleusercontent.com" },
       { protocol: "https", hostname: "i.scdn.co" },
+      { protocol: "https", hostname: "i.ytimg.com" },
     ],
   },
   async headers() {

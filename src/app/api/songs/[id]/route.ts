@@ -25,7 +25,14 @@ export async function PATCH(
 
   const body = await parseBody(req, songSchema);
   if ("error" in body) return body.error;
-  const { artist, song_name, spotify_track_id, album_art } = body.data;
+  const {
+    artist,
+    song_name,
+    spotify_track_id,
+    album_art,
+    youtube_video_id,
+    youtube_title,
+  } = body.data;
 
   const db = createServiceClient();
 
@@ -69,16 +76,32 @@ export async function PATCH(
       { status: 409 },
     );
 
-  const { error } = await db
+  let { error } = await db
     .from("song_queue")
     .update({
       artist,
       song_name,
       spotify_track_id: spotify_track_id ?? null,
       album_art: album_art ?? null,
+      youtube_video_id: youtube_video_id ?? null,
+      youtube_title: youtube_title ?? null,
     })
     .eq("id", params.id)
     .eq("user_id", user_id);
+
+  if (error?.code === "42703" || error?.code === "PGRST204") {
+    const fallback = await db
+      .from("song_queue")
+      .update({
+        artist,
+        song_name,
+        spotify_track_id: spotify_track_id ?? null,
+        album_art: album_art ?? null,
+      })
+      .eq("id", params.id)
+      .eq("user_id", user_id);
+    error = fallback.error;
+  }
 
   if (error)
     return NextResponse.json({ error: "Error al guardar" }, { status: 500 });
