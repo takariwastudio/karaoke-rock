@@ -11,7 +11,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://*.googleusercontent.com https://i.scdn.co https://i.ytimg.com",
+  "img-src 'self' data: blob: https://*.googleusercontent.com https://i.scdn.co",
   "media-src 'self' blob:",
   `connect-src 'self' https://${supabaseHost} wss://${supabaseHost}`,
   "frame-ancestors 'none'",
@@ -41,10 +41,11 @@ module.exports = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
+    // Evita consumir cuota de Image Optimization en Vercel (logos locales ya son .webp)
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "**.googleusercontent.com" },
       { protocol: "https", hostname: "i.scdn.co" },
-      { protocol: "https", hostname: "i.ytimg.com" },
     ],
   },
   async headers() {

@@ -58,8 +58,6 @@ export default function PrivacyPage() {
             <ul className="text-r-muted mt-2 space-y-1 list-disc list-inside">
               <li>Google OAuth — autenticación de usuarios</li>
               <li>Supabase — base de datos y almacenamiento</li>
-              <li>Spotify API — búsqueda de canciones (solo lectura, no accedemos a tu cuenta de Spotify)</li>
-              <li>YouTube — consulta de versiones de karaoke disponibles (solo lectura)</li>
             </ul>
           </section>
 

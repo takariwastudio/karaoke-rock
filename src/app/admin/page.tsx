@@ -269,11 +269,18 @@ export default function AdminPage() {
       )
       .subscribe();
     // tickets tiene datos personales y RLS lo bloquea para el cliente:
-    // se consulta vía API admin cada 20 s en lugar de Realtime
-    const t = setInterval(loadTickets, 20_000);
+    // se consulta vía API admin cada 20 s solo mientras la pestaña esté visible
+    const t = setInterval(() => {
+      if (!document.hidden) loadTickets();
+    }, 20_000);
+    const onVisible = () => {
+      if (!document.hidden) loadTickets();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       supabase.removeChannel(ch);
       clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [authed, event, load, loadTickets, supabase]);
 

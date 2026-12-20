@@ -34,8 +34,6 @@ export interface SongQueue {
   song_name: string;
   spotify_track_id: string | null;
   album_art: string | null;
-  youtube_video_id?: string | null;
-  youtube_title?: string | null;
   status: SongStatus;
   requested_at: string;
   started_at: string | null;
@@ -49,22 +47,6 @@ export interface Rating {
   rater_id: string;
   stars: number;
   rated_at: string;
-}
-
-export interface SpotifyTrack {
-  id: string;
-  name: string;
-  artist: string;
-  album: string;
-  albumArt: string | null;
-}
-
-export interface YouTubeKaraokeVideo {
-  id: string;
-  title: string;
-  channel: string;
-  duration: string;
-  thumbnail: string;
 }
 
 export interface NightPodiumEntry {

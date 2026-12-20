@@ -19,8 +19,8 @@ export default function AboutPage() {
           <div className="card">
             <h2 className="font-semibold mb-2">¿Cómo funciona?</h2>
             <p className="text-r-muted text-sm leading-relaxed">
-              Entra con tu cuenta de Google, busca tu canción favorita en
-              Spotify, agrégala a la lista y espera tu turno. Mientras tanto,
+              Entra con tu cuenta de Google, escribe tu canción favorita y el
+              artista, agrégala a la lista y espera tu turno. Mientras tanto,
               vota por los cantantes que más te gusten.
             </p>
           </div>

@@ -9,10 +9,7 @@ interface DJControlsProps {
   djAction: (action: string, extra?: object) => void;
 }
 
-function getYoutubeKaraokeUrl(entry: SongQueue): string {
-  if (entry.youtube_video_id) {
-    return `https://www.youtube.com/watch?v=${encodeURIComponent(entry.youtube_video_id)}`;
-  }
+function getYoutubeSearchUrl(entry: SongQueue): string {
   const q = `${entry.song_name} ${entry.artist} karaoke`;
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 }
@@ -51,11 +48,6 @@ export function DJControls({ singing, waiting, djAction }: DJControlsProps) {
                     <p className="text-r-muted text-sm truncate">
                       {singing.artist}
                     </p>
-                    {singing.youtube_title && (
-                      <p className="text-[11px] text-r-muted/80 truncate mt-0.5">
-                        Pista: {singing.youtube_title}
-                      </p>
-                    )}
                     <div className="flex items-center gap-2.5 mt-2 flex-wrap">
                       <div className="flex items-center gap-2">
                         <Avatar
@@ -66,15 +58,12 @@ export function DJControls({ singing, waiting, djAction }: DJControlsProps) {
                         <span className="text-sm">{singing.profiles?.name}</span>
                       </div>
                       <a
-                        href={getYoutubeKaraokeUrl(singing)}
+                        href={getYoutubeSearchUrl(singing)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-r-amber/15 border border-r-amber/30 text-r-amber hover:bg-r-amber/25 transition-colors"
                       >
-                        {singing.youtube_video_id
-                          ? "Abrir Karaoke"
-                          : "Buscar Karaoke"}{" "}
-                        <ExternalLink size={12} />
+                        Buscar Karaoke <ExternalLink size={12} />
                       </a>
                     </div>
                   </div>
@@ -143,19 +132,11 @@ export function DJControls({ singing, waiting, djAction }: DJControlsProps) {
                     </p>
                   </div>
                   <a
-                    href={getYoutubeKaraokeUrl(e)}
+                    href={getYoutubeSearchUrl(e)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title={
-                      e.youtube_title
-                        ? `Abrir pista: ${e.youtube_title}`
-                        : "Buscar karaoke en YouTube"
-                    }
-                    className={`shrink-0 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded border transition-colors ${
-                      e.youtube_video_id
-                        ? "border-r-amber/30 text-r-amber hover:bg-r-amber/15"
-                        : "border-r-border text-r-muted hover:text-r-text"
-                    }`}
+                    title="Buscar karaoke en YouTube"
+                    className="shrink-0 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded border border-r-border text-r-muted hover:border-r-amber/30 hover:text-r-amber transition-colors"
                   >
                     YT <ExternalLink size={10} />
                   </a>

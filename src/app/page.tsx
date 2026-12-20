@@ -33,8 +33,13 @@ export default function LoginPage() {
       setChecking(false);
     };
     check();
-    const t = setInterval(check, 30_000);
-    return () => clearInterval(t);
+    const onVisible = () => {
+      if (!document.hidden) check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
 
   useEffect(() => {
@@ -44,11 +49,12 @@ export default function LoginPage() {
       .on(
         "postgres_changes",
         {
-          event: "UPDATE",
+          event: "*",
           schema: "public",
           table: "events",
         },
         (payload: any) => {
+          if (payload.new && payload.new.is_active === false) return;
           const sa = payload.new?.starts_at ?? null;
           setLocationName(payload.new?.location_name ?? null);
           setLocationUrl(payload.new?.location_url ?? null);
