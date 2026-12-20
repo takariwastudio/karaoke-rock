@@ -90,6 +90,7 @@ export default function AdminPage() {
   const [checking, setChecking] = useState(true);
   const [event, setEvent] = useState<Event | null>(null);
   const [queue, setQueue] = useState<SongQueue[]>([]);
+  const [allQueue, setAllQueue] = useState<SongQueue[]>([]);
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [users, setUsers] = useState<Profile[]>([]);
   const [tab, setTab] = useState<
@@ -211,8 +212,10 @@ export default function AdminPage() {
         setLocationUrl(evRes.event.location_url ?? "");
       }
     }
-    if (qRes.data)
+    if (qRes.data) {
+      setAllQueue(qRes.data);
       setQueue(qRes.data.filter((q: any) => q.event_id === evRes.event?.id));
+    }
     if (rRes.data) setRatings(rRes.data);
     if (uRes.data) setUsers(uRes.data);
   }, [supabase]);
@@ -680,7 +683,12 @@ export default function AdminPage() {
           />
         )}
         {tab === "usuarios" && (
-          <UsuariosTab users={users} queue={queue} djAction={djAction} />
+          <UsuariosTab
+            users={users}
+            queue={queue}
+            allQueue={allQueue}
+            djAction={djAction}
+          />
         )}
         {tab === "entradas" && (
           <EntradasTab
