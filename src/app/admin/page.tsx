@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   BarChart2,
   Users,
+  Music,
   Settings,
   RefreshCw,
   Lock,
@@ -17,6 +18,7 @@ import { Avatar } from "@/components/Avatar";
 import { DJControls } from "./_components/DJControls";
 import { DashboardTab } from "./_components/DashboardTab";
 import { UsuariosTab } from "./_components/UsuariosTab";
+import { CancionesTab } from "./_components/CancionesTab";
 import { EntradasTab } from "./_components/EntradasTab";
 import { ConfigTab } from "./_components/ConfigTab";
 import type {
@@ -94,7 +96,7 @@ export default function AdminPage() {
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [users, setUsers] = useState<Profile[]>([]);
   const [tab, setTab] = useState<
-    "dashboard" | "usuarios" | "entradas" | "config"
+    "dashboard" | "usuarios" | "canciones" | "entradas" | "config"
   >("dashboard");
   const [eventDateTime, setEventDateTime] = useState("");
   const [locationName, setLocationName] = useState("");
@@ -553,6 +555,7 @@ export default function AdminPage() {
   const tabs = [
     { id: "dashboard", label: "Dashboard", icon: BarChart2 },
     { id: "usuarios", label: "Usuarios", icon: Users },
+    { id: "canciones", label: "Canciones", icon: Music },
     { id: "entradas", label: "Entradas", icon: Ticket },
     { id: "config", label: "Config", icon: Settings },
   ] as const;
@@ -689,6 +692,9 @@ export default function AdminPage() {
             allQueue={allQueue}
             djAction={djAction}
           />
+        )}
+        {tab === "canciones" && (
+          <CancionesTab allQueue={allQueue} queue={queue} users={users} />
         )}
         {tab === "entradas" && (
           <EntradasTab
